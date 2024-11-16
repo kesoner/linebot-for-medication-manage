@@ -3,6 +3,7 @@ from linebot import LineBotApi, WebhookHandler
 from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage, PostbackEvent, ImageMessage, TemplateSendMessage, ButtonsTemplate, PostbackAction
 import os
+from open_fda import fda 
 
 
 app = Flask(__name__)
@@ -28,11 +29,12 @@ def callback():
 @handler.add(MessageEvent, message=TextMessage)
 def handle_message(event):
     # 回覆訊息
-    if event.message.text == '查詢':
+    
+    if 'search open fda:' in event.message.text:
         line_bot_api.reply_message(
             event.reply_token,
-            TextSendMessage(text='請點選以下按鈕進行操作')
-        )
+           TextSendMessage(text=fda(event.message.text[17:]))
+           )
     elif event.message.text == '取得連結':
         line_bot_api.reply_message(
             event.reply_token,
@@ -44,11 +46,6 @@ def handle_message(event):
 def handle_postback(event):
     data = event.postback.data
     match data: 
-        case "action=scearch":
-            line_bot_api.reply_message(
-            event.reply_token,
-            TextSendMessage(text="您點選了搜尋按鈕")
-            )
         case "action=MedicationList":
             line_bot_api.reply_message(
             event.reply_token,
