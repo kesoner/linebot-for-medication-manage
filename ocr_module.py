@@ -16,25 +16,30 @@ class OCRProcessor:
         self.time_csv_path = time_csv_path
         self.name_csv_path = name_csv_path
         self.model = self._load_model()
-
-    def _load_model(self):#載入yolov5模型
+        
+    #載入yolov5模型
+    def _load_model(self):
         print("Loading YOLOv5 model...")
         model = torch.hub.load('ultralytics/yolov5', 'custom', path=self.model_path, force_reload=True)
         print("Model loaded successfully!")
         return model
-
-    def rapidfuzz_time(self, raw_usetime):#模糊搜尋"用藥時間"
+        
+    #模糊搜尋"用藥時間"
+    def rapidfuzz_time(self, raw_usetime):
         data = pd.read_csv(self.time_csv_path)
         choices = data["用法用量"].astype(str).tolist()
         best_match = process.extractOne(raw_usetime, choices)
         return best_match[0]
-
-    def rapidfuzz_name(self, raw_drugname):#模糊搜尋"藥名"
+        
+    #模糊搜尋"藥名"
+    def rapidfuzz_name(self, raw_drugname):
         data = pd.read_csv(self.name_csv_path)
         choices = data["英文品名"].astype(str).tolist()
         best_match = process.extractOne(raw_drugname, choices)
         return best_match[0]
-    def convert_time(self, raw_time):#根據讀取的不同結果回傳對應的服藥時間
+
+    #根據讀取的不同結果回傳對應的服藥時間
+    def convert_time(self, raw_time):
         if raw_time == "早飯後":
             return "8:00"
         elif raw_time == "午飯後":
@@ -44,7 +49,8 @@ class OCRProcessor:
         else:
             return raw_time  
 
-    def process_image(self, image_path):#實際使用方法()
+    #實際使用方法()
+    def process_image(self, image_path):
         image = Image.open(image_path)
         image = ImageOps.exif_transpose(image)
         img_width, img_height = image.size
@@ -83,6 +89,7 @@ class OCRProcessor:
                 dic_result["藥名"] = ocr_result
 
             count += 1
+            
         #將讀取結果存取成csv檔案(不需要可以註解掉)
         output_csv = os.path.join(self.output_dir, "result.csv")
         df = pd.DataFrame([dic_result])
