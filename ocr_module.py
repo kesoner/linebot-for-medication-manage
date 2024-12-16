@@ -25,15 +25,24 @@ class OCRProcessor:
 
     def rapidfuzz_time(self, raw_usetime):
         data = pd.read_csv(self.time_csv_path)
-        choices = data["\u7528\u6cd5\u7528\u91cf"].astype(str).tolist()
+        choices = data["用法用量"].astype(str).tolist()
         best_match = process.extractOne(raw_usetime, choices)
         return best_match[0]
 
     def rapidfuzz_name(self, raw_drugname):
         data = pd.read_csv(self.name_csv_path)
-        choices = data["\u82f1\u6587\u54c1\u540d"].astype(str).tolist()
+        choices = data["英文品名"].astype(str).tolist()
         best_match = process.extractOne(raw_drugname, choices)
-        return best_match[0] if best_match[1] > 60.0 else "\u8b80\u53d6\u6e96\u78ba\u7387\u4f4e"
+        return best_match[0]
+    def convert_time(self, raw_time):
+        if raw_time == "早飯後":
+            return "8:00"
+        elif raw_time == "午飯後":
+            return "12:00"
+        elif raw_time == "晚飯後":
+            return "18:00"
+        else:
+            return raw_time  
 
     def process_image(self, image_path):
         image = Image.open(image_path)
@@ -45,7 +54,7 @@ class OCRProcessor:
         results = self.model(image_path)
         detections = results.pandas().xyxy[0]
 
-        dic_result = {"\u7528\u85e5\u6642\u9593": "", "\u85e5\u540d": ""}
+        dic_result = {"用藥時間": "", "藥名": ""}
         count = 1
 
         for _, detection in detections.iterrows():
@@ -61,24 +70,24 @@ class OCRProcessor:
 
             if obj_class == 0:  # 用藥時間
                 ocr_result = self.rapidfuzz_time(ocr_result)
+                ocr_result = self.convert_time(ocr_result)
             elif obj_class == 1:  # 藥名
                 ocr_result = self.rapidfuzz_name(ocr_result)
 
             result_path = os.path.join(self.output_dir, f"result{count}.txt")
             with open(result_path, 'w') as file:
                 file.write(ocr_result)
-
             if obj_class == 0:
-                dic_result["\u7528\u85e5\u6642\u9593"] = ocr_result
+                dic_result["用藥時間"] = ocr_result
             elif obj_class == 1:
-                dic_result["\u85e5\u540d"] = ocr_result
+                dic_result["藥名"] = ocr_result
 
             count += 1
 
         output_csv = os.path.join(self.output_dir, "result.csv")
         df = pd.DataFrame([dic_result])
-        df["\u7528\u85e5\u6642\u9593"] = df["\u7528\u85e5\u6642\u9593"].replace("\n", " ", regex=True)
-        df["\u85e5\u540d"] = df["\u85e5\u540d"].replace("\n", " ", regex=True)
+        df["用藥時間"] = df["用藥時間"].replace("\n", " ", regex=True)
+        df["藥名"] = df["藥名"].replace("\n", " ", regex=True)
         df.to_csv(output_csv, index=False, encoding="utf-8-sig")
         print("Results saved to CSV.")
         print(dic_result)
