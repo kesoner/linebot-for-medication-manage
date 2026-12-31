@@ -8,10 +8,10 @@ from open_fda import fda
 
 app = Flask(__name__)
 
-line_bot_api = LineBotApi('t/3COVlX6v2rMaEDdtSMMR3/THzfuoeU/QF0Tmz5AqZ1OgjduAao1g1e7XnfcGi53Tk2+3jgL1SdnJKu7veUWwnCao3OjmjPTaRA24qRDDhmwP/3d28vH4NVeqjA1udHsMtSfI3hJXBQ9OsEdOdCPAdB04t89/1O/w1cDnyilFU=')
-handler = WebhookHandler('d43488e2af3ff6e34e91afe49f2c500d')
+line_bot_api = LineBotApi(os.environ['LINE_CHANNEL_ACCESS_TOKEN'])
+handler = WebhookHandler(os.environ['LINE_CHANNEL_SECRET'])
 
-save_path = "D:\line bot\image"
+save_path = os.getenv("IMAGE_SAVE_PATH", "images")
 
 # 接收 LINE Webhook 請求
 @app.route("/", methods=['POST'])
