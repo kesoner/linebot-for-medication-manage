@@ -14,6 +14,14 @@
 | `fuzzySearchSample*.csv` | 模糊比對用的藥名與用法資料 |
 | `line_bot_richmaue.ipynb` | Rich menu 設定筆記本 |
 
+## 下載大型檔案
+
+`best.pt` 和 `fuzzySearchSample*.csv` 用 Git LFS 存放。clone 前先安裝 [Git LFS](https://git-lfs.com)，或在 clone 後執行：
+
+```sh
+git lfs pull
+```
+
 ## 設定
 
 LINE 的金鑰改由環境變數提供，不要寫進程式碼：
