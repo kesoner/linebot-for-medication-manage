@@ -1,3 +1,4 @@
+import os
 import threading
 import time
 from datetime import datetime
@@ -5,7 +6,7 @@ from linebot import LineBotApi
 from linebot.models import TextSendMessage,QuickReply, QuickReplyButton, MessageAction,PostbackAction,TemplateSendMessage,CarouselTemplate,CarouselColumn
 from datetime import datetime
 
-line_bot_api = LineBotApi('REMOVED_LINE_TOKEN')  # 替換為您的 Channel Access Token
+line_bot_api = LineBotApi(os.environ['LINE_CHANNEL_ACCESS_TOKEN'])  # 替換為您的 Channel Access Token
 
 reminders = {}
 # 設置提醒函式
